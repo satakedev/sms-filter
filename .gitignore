@@ -1,0 +1,14 @@
+# Xcode / SwiftPM
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# SMS reais nunca entram no repositório, que é público.
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.csv
+*.jsonl

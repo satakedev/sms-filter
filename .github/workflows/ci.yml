@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar as regras
+        run: swift test --package-path FilterCore
+
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar o app e a extensão
+        run: |
+          xcodebuild build -project SMSFilter.xcodeproj -scheme SMSFilter \
+            -destination 'generic/platform=iOS' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Conferir a extensão dentro do app
+        run: |
+          plist=DerivedData/Build/Products/Debug-iphoneos/SMSFilter.app/PlugIns/MessageFilterExtension.appex/Info.plist
+          plutil -p "$plist"
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$plist")" = com.apple.identitylookup.message-filter
